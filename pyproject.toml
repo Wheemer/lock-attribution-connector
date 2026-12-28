@@ -1,0 +1,43 @@
+[project]
+name = "ha-lock-attribution-connector"
+version = "0.2.4"
+requires-python = ">=3.14.2"
+
+[dependency-groups]
+dev = [
+    "homeassistant==2026.12.2",
+    "pytest-homeassistant==2026.12.2",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.7",
+    "mypy==2.4.1",
+    "ttlock-ble==0.4.1",
+    "bleak==3.0.2",
+    "aiohasupervisor==0.11.0",
+    "aiousbwatcher==1.1.2",
+    "bluetooth-adapters==2.4.0",
+    "colorlog==6.12.0",
+    "dbus-fast==5.2.0",
+    "habluetooth==7.2.1",
+    "serialx==1.15.1",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-p no:respx --cov=custom_components/lock_attribution --cov-report=term-missing --cov-fail-under=90"
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.14"
+files = ["custom_components/lock_attribution"]
+ignore_missing_imports = true
+follow_imports = "silent"
+check_untyped_defs = true
+disallow_untyped_defs = true

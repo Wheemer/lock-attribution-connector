@@ -1,0 +1,20 @@
+{
+  "domain": "lock_attribution",
+  "name": "Lock Attribution Connector",
+  "version": "0.2.4",
+  "config_flow": true,
+  "dependencies": [
+    "websocket_api"
+  ],
+  "after_dependencies": [
+    "ttlock_ble"
+  ],
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "requirements": [],
+  "codeowners": [
+    "@Wheemer"
+  ],
+  "documentation": "https://github.com/Wheemer/lock-attribution-connector",
+  "issue_tracker": "https://github.com/Wheemer/lock-attribution-connector/issues"
+}

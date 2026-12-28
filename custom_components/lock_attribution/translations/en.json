@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lock Attribution Connector",
+        "description": "Enable automatic discovery of supported lock operation events. Requires Matter Hub #583 and TTLock BLE #202/#203. No PINs, tokens or per-lock connection settings are configured here."
+      }
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_unlocked_by": {
+        "name": "Last unlocked by"
+      }
+    },
+    "select": {
+      "name_account": {
+        "name": "{name} account"
+      },
+      "matter_slot": {
+        "name": "{name} slot"
+      }
+    },
+    "text": {
+      "credential_name": {
+        "name": "{kind} name"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Name-to-account matches",
+        "data": {
+          "lock": "Lock"
+        }
+      },
+      "names": {
+        "title": "Name-to-account matches",
+        "description": "Account matches for {lock}. A unique exact name match is suggested automatically. Correct a match or choose Unassigned to disable matching for that name. Rename credentials with the connector name fields; PINs, cards and fingerprints stay unchanged. Actual Home Assistant callers always take precedence. These are attribution associations, not proof of account login.",
+        "data": {}
+      }
+    },
+    "error": {
+      "names_changed": "The names or mappings changed while this form was open. Review the refreshed list.",
+      "invalid_account": "Choose an active, non-system Home Assistant account.",
+      "lock_unavailable": "The lock is no longer available."
+    },
+    "abort": {
+      "no_locks": "No supported locks are available.",
+      "lock_unavailable": "The lock is no longer available.",
+      "no_names": "No credential names are available yet. Type a name on the connector device or wait for a named operation."
+    }
+  },
+  "exceptions": {
+    "mapping_unavailable": {
+      "message": "This name-to-account mapping is no longer available."
+    },
+    "account_unavailable": {
+      "message": "This account is no longer active. Refresh the account choices."
+    },
+    "credential_unavailable": {
+      "message": "This credential is no longer available."
+    },
+    "invalid_credential_name": {
+      "message": "Use a printable credential name of at most 64 characters."
+    },
+    "name_write_failed": {
+      "message": "The credential name could not be written back."
+    },
+    "slot_unavailable": {
+      "message": "That Matter Hub slot is not available. Choose a slot explicitly; matching names are never linked automatically."
+    }
+  }
+}
