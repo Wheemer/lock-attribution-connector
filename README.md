@@ -1,100 +1,93 @@
-# Lock Attribution Connector
+<div align="center">
 
-Development custom integration for Home Assistant. Keeps controller-source
-attribution and optional credential-to-account associations outside TTLock BLE.
-The connector provides native credential name fields and account selectors on
-one **Lock Attribution Connector** device.
+![Lock Attribution Connector](custom_components/lock_attribution/brand/logo.png)
 
-## Status and prerequisites
+**See who locked or unlocked the door, and edit credential names in one place.**
 
-This is development code, not a standalone replacement for TTLock BLE or Matter Hub.
+[![Marketplace Custom](https://img.shields.io/badge/MARKETPLACE-CUSTOM-41BDF5?style=for-the-badge&logo=home-assistant&logoColor=white&labelColor=555555)](https://github.com/Wheemer/lock-attribution-connector)
+[![Home Assistant 2026.12.2+](https://img.shields.io/badge/HOME%20ASSISTANT-2026.12.2%2B-41BDF5?style=for-the-badge&logo=home-assistant&logoColor=white&labelColor=555555)](https://www.home-assistant.io/)
+[![Version 0.2.4](https://img.shields.io/badge/VERSION-0.2.4-22C55E?style=for-the-badge&logo=github&logoColor=white&labelColor=555555)](https://github.com/Wheemer/lock-attribution-connector)
 
-- Home Assistant 2026.12.2 or newer.
-- TTLock BLE with [#202](https://github.com/roquerodrigo/ha-ttlock-ble/pull/202)
-  and [#203](https://github.com/roquerodrigo/ha-ttlock-ble/pull/203).
-  Stock TTLock BLE 3.13.3 does not export the required exact command context.
-- Controller-source reports require Matter Hub
-  [#583](https://github.com/RiDDiX/home-assistant-matter-hub/pull/583).
-- Recovery after a lost Bluetooth command reply additionally requires SDK
-  [#147](https://github.com/roquerodrigo/ttlock-ble/pull/147).
-  That change is not in published SDK 0.4.1.
+</div>
 
-These are development prerequisites, not changes bundled into this repository.
-This publication does not claim a controlled physical-lock end-to-end test of
-this exact package or verification of the lost-reply scenario on hardware.
+Lock Attribution Connector is a Home Assistant integration for TTLock BLE locks. It shows who last unlocked the door, keeps credential names and Home Assistant account matches on one device page, and can receive the Matter controller source from Matter Hub.
 
-## Install
+📦 [Installation](#installation) · 🔑 [Credential names](#credential-names-and-accounts) · 👤 [Last unlocked by](#last-unlocked-by) · 🏠 [Matter Hub](#matter-hub) · 🛠️ [Troubleshooting](#troubleshooting)
 
-Copy `custom_components/lock_attribution` into your Home Assistant
-`config/custom_components` directory, restart Home Assistant, then add
-**Lock Attribution Connector** through **Settings → Devices & Services → Add
-Integration**. It discovers supported loaded locks and their operation entities.
-There is no YAML configuration or separate attribution connection to configure.
+> [!TIP]
+> **Edit names on the connector.** Change **Card slot 1 name** or **Passcode slot 1 name** there. The connector writes that name back to the matching TTLock BLE credential. It does not change the card, passcode, or fingerprint itself.
 
-Alternatively add this repository as a custom Integration repository in
-HACS / Home Assistant Marketplace. It is not listed in the default catalog.
-The provider prerequisites above still apply.
+## Installation
+
+**Requires Home Assistant 2026.12.2 or newer.**
+
+This integration also needs:
+
+- TTLock BLE with [#202](https://github.com/roquerodrigo/ha-ttlock-ble/pull/202) and [#203](https://github.com/roquerodrigo/ha-ttlock-ble/pull/203). Stock TTLock BLE 3.13.3 does not export the command context used for exact matching.
+- Matter Hub [#583](https://github.com/RiDDiX/home-assistant-matter-hub/pull/583) for controller-source reports from Google Home and other Matter controllers.
+- SDK [#147](https://github.com/roquerodrigo/ttlock-ble/pull/147) for recovery after a lost Bluetooth command reply. That change is not in published SDK 0.4.1.
+
+### Home Assistant Marketplace (recommended)
+
+[![Open Marketplace repository](https://my.home-assistant.io/badges/hacs_repository.svg "Open Marketplace repository")](https://my.home-assistant.io/redirect/hacs_repository/?owner=Wheemer&repository=lock-attribution-connector&category=integration)
+
+1. On Home Assistant **2026.11 or newer**, open **Settings > Marketplace**.
+2. Open the menu and choose **Custom repositories**.
+3. Add `https://github.com/Wheemer/lock-attribution-connector` as an **Integration**.
+4. Open **Lock Attribution Connector** and choose **Download**.
+5. Restart Home Assistant.
+6. Go to **Settings > Devices & services > Add integration**, search for **Lock Attribution Connector**, and add it.
+
+On older Home Assistant versions with **HACS** installed, add the same custom repository there instead.
+
+### Manual install
+
+1. Copy `custom_components/lock_attribution` into Home Assistant's `config/custom_components/` folder.
+2. Restart Home Assistant.
+3. Go to **Settings > Devices & services > Add integration**, search for **Lock Attribution Connector**, and add it.
+
+The integration finds supported loaded locks and their operation entities. There is no YAML configuration.
 
 ## Credential names and accounts
 
-The connector uses native text and select entities on one Configuration list:
-**Card slot 1 name**, **Card slot 1 account**, **Passcode slot 1 name**, and so on.
-Slot numbers are display ordering within each credential kind, not Matter Hub
-slot identities.
+The connector uses native text and select entities on one **Lock Attribution Connector** device:
 
-Editing a name calls `text.set_value` on that exact TTLock BLE credential-name
-entity. It does not change the credential itself or operate the lock.
-Account selectors show the selected Home Assistant account or **Unassigned**.
-A unique matching account name supplies the default association; explicit
-overrides and unassignment are supported. Actual original Home Assistant caller
-attribution takes precedence over a physical credential's account association.
+- **Card slot 1 name** and **Card slot 1 account**
+- **Passcode slot 1 name** and **Passcode slot 1 account**
+- and so on for each discovered credential
 
-Name-based account associations are display/attribution metadata, not proof that
-the person authenticated to Home Assistant. Do not use this metadata or the
-sensor context as an access-control decision.
+Slot numbers are display order within each credential kind. They are not Matter Hub slot numbers.
+
+Editing a name calls `text.set_value` on that exact TTLock BLE credential-name entity. Account selectors show the linked Home Assistant account, or **Unassigned**. A unique matching account name can supply the default association. You can override that match or leave it unassigned.
+
+If Home Assistant already knows who made the lock or unlock call, that original caller is used. A name-to-account match is display metadata. It is not proof that the person signed in to Home Assistant, and it is not an access-control decision.
 
 ## Last unlocked by
 
-The sensor displays a person and source, for example `Alice (via Home Assistant)`
-or `Alice (via Keypad)`. A validated controller-source report without a known
-person can display the source alone. Matching uses the exact operation identity
-and original Home Assistant command context, never a nearby timestamp.
-The receiving WebSocket endpoint checks the authenticated caller's control
-permission and original command identity. Metadata delivery does not repeat
-the physical lock command.
+The **Last unlocked by** sensor shows a person and source, for example `Alex (via Home Assistant)` or `Alex (via Keypad)`. If a Matter controller source is known and the person is not, the sensor can show the source alone.
 
-The current package keeps the restored sensor implementation, without the
-experimental timestamp-in-state/history changes. Repeated operations with the
-same display value are not guaranteed separate native history entries.
-The **Last unlocked by** display name does not rename existing entity IDs.
-Existing provider entities and their events remain unchanged.
+Matching uses the exact operation identity and the original Home Assistant command context. It does not use a nearby timestamp. The connector checks that the reporting caller can control the lock. Sending attribution metadata does not repeat the physical lock command.
 
-## Matter Hub credential names
+## Matter Hub
 
-Automatic BLE-to-Matter credential-slot discovery and name backpopulation are
-unfinished. Never infer those links from matching names or assume the displayed
-BLE slot number is a Matter Hub slot number.
-The code contains a name-only Matter Hub client and exact-link plumbing, but this
-is not an advertised working automatic synchronization feature. The current
-client defaults to `http://127.0.0.1:8482`; deployments with a different port or
-access restriction cannot use that path unchanged.
-No PIN, passcode, PIN hash, pairing code, or lock key is needed for attribution
-or credential-name editing.
+Matter Hub can report the controller source for a lock, unlock, or open command. The connector uses that report together with the lock's own operation record.
 
-## Development
+Automatic discovery of Matter Hub credential slots, and writing names back to those slots, is unfinished. Do not treat a matching display name as proof that a Matter Hub slot is linked to a TTLock BLE credential.
 
-Python 3.14.2 or newer is required. Install development dependencies with
-`uv sync --group dev`, then run:
+## Troubleshooting
 
-```sh
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy custom_components/lock_attribution
-uv run pytest
-```
+### The integration is missing after download
 
-Optional cross-project tests use `TTLOCK_TEST_SOURCE` and
-`MATTERHUB_TEST_SOURCE` pointing to matching provider and sender checkouts.
-Those tests mock Bluetooth; they are not physical-lock validation.
-Private deployment scripts, credentials, local installation records, and
-rejected section-heading/child-device UI experiments are not published here.
+Restart Home Assistant, then add **Lock Attribution Connector** from **Settings > Devices & services**.
+
+### Last unlocked by does not show a Matter controller
+
+Confirm Matter Hub includes the lock-attribution sender, and that TTLock BLE is exporting the original command context. A Home Assistant app unlock or a keypad unlock will show those sources instead.
+
+### A credential name did not change on the lock
+
+Edit the name on the connector device, not only on the TTLock BLE credential page. The connector writes the name to that exact TTLock BLE text entity. If TTLock BLE is unavailable, the write cannot complete.
+
+### Marketplace cannot find the repository
+
+Add `Wheemer/lock-attribution-connector` as a custom **Integration** repository. It is not in the default Marketplace catalog.
